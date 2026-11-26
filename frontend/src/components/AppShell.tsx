@@ -8,14 +8,16 @@ import { Records } from '../pages/Records';
 import { ModalHost } from './ModalHost';
 import { Sidebar } from './Sidebar';
 
+
 const titles: Record<AppView, string> = {
+  home: 'Homwe',
   dashboard: 'Dashboard',
   people: 'People directory',
   records: 'Sacramental records'
 };
 
 export function AppShell() {
-  const [view, setView] = useState<AppView>('dashboard');
+  const [view, setView] = useState<AppView>('Home');
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navigate = (next: AppView) => {
@@ -67,6 +69,9 @@ export function AppShell() {
           {view === 'dashboard' && <Dashboard onViewAllPeople={() => navigate('people')} />}
           {view === 'people' && <People />}
           {view === 'records' && <Records />}
+          {view === 'home' && <Home onNavigate={setView} />}
+          {view === 'finance' && <Finance onBack={() => setView('home')} />}
+          {view === 'reports' && <Reports onBack={() => setView('home')} />}
           <footer className="mt-10 flex flex-col gap-1 text-[11px] text-muted sm:flex-row sm:justify-between">
             <span>Tororo Archdiocese · Sacramental Records Management</span>
             <span>Faith · Community · Record</span>
