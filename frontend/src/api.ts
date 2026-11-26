@@ -101,3 +101,9 @@ export const createParish = (name: string, location: string) =>
 
 export const resetParishCode = (id: number) =>
   post(`/auth/admin-parishes/${id}/reset-code/`, {});
+
+export const renameParish = (id: number, name: string) =>
+  request<any>(`/auth/admin-parishes/${id}/`, { method: "PATCH", body: JSON.stringify({ name }) });
+
+export const deleteParish = (id: number) =>
+  request<void>(`/auth/admin-parishes/${id}/`, { method: "DELETE" });
