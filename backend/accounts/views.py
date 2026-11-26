@@ -25,7 +25,7 @@ from .models import (
 from django.utils.html import escape
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from records.models import Parish
-
+from django.db.models import ProtectedError
 
 @api_view(["GET"])
 @authentication_classes([])
@@ -521,3 +521,45 @@ def admin_reset_parish_code(request, parish_id):
         defaults={"code_hash": make_password(code), "code_plain": code, "is_active": True},
     )
     return Response({"id": parish.id, "access_code": code})
+
+
+@api_view(["PATCH", "DELETE"])
+def admin_parish_detail(request, parish_id):
+    if not request.user.is_superuser:
+        return Response({"detail": "Admins only."}, status=403)
+
+    try:
+        parish = Parish.objects.get(id=parish_id)
+    except Parish.DoesNotExist:
+        return Response({"error": "Parish not found."}, status=404)
+
+    if request.method == "PATCH":
+        name = (request.data.get("name") or "").strip()
+        if not name:
+            return Response({"error": "Enter the parish name."}, status=400)
+        if Parish.objects.filter(name__iexact=name).exclude(pk=parish.pk).exists():
+            return Response({"error": "Another parish already has this name."}, status=400)
+        parish.name = name
+        parish.save(update_fields=["name"])
+        return Response({"id": parish.id, "name": parish.name})
+
+    # DELETE: only when nothing depends on the parish
+    in_use = (
+        parish.baptism_records.exists()
+        or parish.communion_records.exists()
+        or parish.confirmation_records.exists()
+        or parish.matrimony_records.exists()
+        or StaffProfile.objects.filter(parish=parish).exists()
+        or PendingRegistration.objects.filter(parish=parish).exists()
+    )
+    if in_use:
+        return Response(
+            {"error": "This parish has records, staff or pending sign-ups, so it cannot be deleted. "
+                      "Rename it, or untick 'Is active' in /admin/ to hide it."},
+            status=400,
+        )
+    try:
+        parish.delete()
+    except ProtectedError:
+        return Response({"error": "This parish is still in use and cannot be deleted."}, status=400)
+    return Response(status=204)

@@ -5,6 +5,7 @@ from .views import (
     CompleteRegistrationView,
     LoginOTPView,
     VerifyLoginOTPView,
+    admin_parish_detail,
     public_parishes,
     admin_overview,
     admin_create_parish,
@@ -19,5 +20,6 @@ urlpatterns = [
     path("login/verify/", VerifyLoginOTPView.as_view(), name="verify-login"),
     path("parishes/", public_parishes, name="public-parishes"),
     path("admin-parishes/", admin_create_parish),
-path("admin-parishes/<int:parish_id>/reset-code/", admin_reset_parish_code),
+    path("admin-parishes/<int:parish_id>/reset-code/", admin_reset_parish_code),
+    path("admin-parishes/<int:parish_id>/", admin_parish_detail),
 ]
