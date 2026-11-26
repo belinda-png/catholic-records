@@ -18,3 +18,10 @@ router.register("matrimonies", MatrimonyViewSet, basename="matrimony")
 router.register("documents", DocumentViewSet, basename="document")
 
 urlpatterns = router.urls
+from .finance import finance_detail, finance_list
+from django.urls import path, include
+
+urlpatterns = router.urls + [
+    path("finance/", finance_list),
+    path("finance/<int:parish_id>/<int:year>/<int:quarter>/", finance_detail),
+]
