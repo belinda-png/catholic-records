@@ -19,7 +19,7 @@ export function Home({ onNavigate }: { onNavigate: (v: AppView) => void }) {
   return (
     <div className="space-y-10">
       <header className="pt-4 text-center">
-        <p className="text-xs font-semibold tracking-[0.2em] text-gold">TORORO ARCHDIOCESE</p>
+        <p className="text-xs font-semibold tracking-[0.2em] text-gold">ARCHDIOCESE OF <TORORO></TORORO></p>
         <h1 className="mt-2 text-3xl font-bold text-forest sm:text-5xl">{title}</h1>
         {user?.full_name && <p className="mt-3 text-sm text-muted">Welcome, {user.full_name}</p>}
       </header>

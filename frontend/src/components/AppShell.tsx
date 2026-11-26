@@ -75,7 +75,7 @@ export function AppShell() {
           {view === 'finance' && <Finance onBack={() => setView('home')} />}
           {view === 'reports' && <Reports onBack={() => setView('home')} />}
           <footer className="mt-10 flex flex-col gap-1 text-[11px] text-muted sm:flex-row sm:justify-between">
-            <span>Tororo Archdiocese · Sacramental Records Management</span>
+            <span> Archdiocese Of Tororo· Sacramental Records Management</span>
             <span>Faith · Community · Record</span>
           </footer>
         </main>
