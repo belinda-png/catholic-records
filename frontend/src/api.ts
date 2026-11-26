@@ -107,3 +107,5 @@ export const renameParish = (id: number, name: string) =>
 
 export const deleteParish = (id: number) =>
   request<void>(`/auth/admin-parishes/${id}/`, { method: "DELETE" });
+
+
