@@ -12,7 +12,7 @@ def age_on(born, on=None):
 class Parish(models.Model):
     name = models.CharField(max_length=200, unique=True)
     location = models.CharField(max_length=200, blank=True)
-    archdiocese = models.CharField(max_length=200, default="Tororo Archdiocese")
+    archdiocese = models.CharField(max_length=200, default="Archdiocese of Tororo ")
     phone_number = models.CharField(max_length=30, blank=True)
     address = models.CharField(max_length=255, blank=True)
     is_active = models.BooleanField(default=True)
@@ -179,3 +179,18 @@ class Document(models.Model):
 
     def __str__(self):
         return self.original_name
+
+
+class FinanceReturn(models.Model):
+    """One quarterly financial return for a parish (financial year starts in July)."""
+    parish = models.ForeignKey(Parish, on_delete=models.PROTECT, related_name="finance_returns")
+    year = models.PositiveSmallIntegerField()      # 2026 means July 2026 to June 2027
+    quarter = models.PositiveSmallIntegerField()   # 1 to 4
+    data = models.JSONField(default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["year", "quarter"]
+        constraints = [
+            models.UniqueConstraint(fields=["parish", "year", "quarter"], name="unique_finance_quarter")
+        ]
