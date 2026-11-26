@@ -109,3 +109,11 @@ export const deleteParish = (id: number) =>
   request<void>(`/auth/admin-parishes/${id}/`, { method: "DELETE" });
 
 
+export const fetchFinanceYear = (year: number, parish?: string) =>
+  list(`/finance/?year=${year}${parish ? `&parish=${parish}` : ''}`);
+
+export const fetchFinanceQuarter = (parish: string, year: number, quarter: number) =>
+  request<any>(`/finance/${parish}/${year}/${quarter}/`);
+
+export const saveFinanceQuarter = (parish: string, year: number, quarter: number, data: unknown) =>
+  request<any>(`/finance/${parish}/${year}/${quarter}/`, { method: "PUT", body: JSON.stringify({ data }) });
