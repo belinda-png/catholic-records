@@ -182,11 +182,16 @@ class Document(models.Model):
 
 
 class FinanceReturn(models.Model):
-    """One quarterly financial return for a parish (financial year starts in July)."""
+    """One quarterly financial return for a parish (calendar year)."""
+    DRAFT, SUBMITTED = "DRAFT", "SUBMITTED"
+    STATUSES = [(DRAFT, "Draft"), (SUBMITTED, "Submitted")]
+
     parish = models.ForeignKey(Parish, on_delete=models.PROTECT, related_name="finance_returns")
-    year = models.PositiveSmallIntegerField()      # 2026 means July 2026 to June 2027
+    year = models.PositiveSmallIntegerField()
     quarter = models.PositiveSmallIntegerField()   # 1 to 4
     data = models.JSONField(default=dict)
+    status = models.CharField(max_length=10, choices=STATUSES, default=DRAFT)
+    submitted_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -194,3 +199,20 @@ class FinanceReturn(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["parish", "year", "quarter"], name="unique_finance_quarter")
         ]
+
+
+class Institution(models.Model):
+    SCHOOL, HEALTH, SEMINARY, OTHER = "SCHOOL", "HEALTH", "SEMINARY", "OTHER"
+    KINDS = [(SCHOOL, "School"), (HEALTH, "Health unit"), (SEMINARY, "Seminary"), (OTHER, "Other")]
+
+    parish = models.ForeignKey(Parish, on_delete=models.PROTECT, related_name="institutions")
+    name = models.CharField(max_length=200)
+    kind = models.CharField(max_length=10, choices=KINDS, default=SCHOOL)
+    location = models.CharField(max_length=200, blank=True)
+    capacity = models.PositiveIntegerField(default=0)   # pupils, beds or students
+    phone = models.CharField(max_length=30, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]]
