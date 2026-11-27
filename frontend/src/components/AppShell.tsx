@@ -7,8 +7,6 @@ import { People } from '../pages/People';
 import { Records } from '../pages/Records';
 import { ModalHost } from './ModalHost';
 import { Sidebar } from './Sidebar';
-import { Home } from '../pages/Home';
-import { Finance } from '../pages/Finance';
 
 const titles: Record<AppView, string> = {
   home: 'Homwe',
@@ -18,7 +16,7 @@ const titles: Record<AppView, string> = {
 };
 
 export function AppShell() {
-  const [view, setView] = useState<AppView>('Home');
+  const [view, setView] = useState<AppView>('home');
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navigate = (next: AppView) => {
@@ -70,9 +68,10 @@ export function AppShell() {
           {view === 'dashboard' && <Dashboard onViewAllPeople={() => navigate('people')} />}
           {view === 'people' && <People />}
           {view === 'records' && <Records />}
-          {view === 'home' && <Home onNavigate={setView} />}
-          {view === 'finance' && <Finance onBack={() => setView('home')} />}
-          {view === 'reports' && <Reports onBack={() => setView('home')} />}
+       {view === 'home' && <Home onNavigate={setView} />}
+      {view === 'finance' && <Finance onBack={() => setView('home')} />}
+      {view === 'reports' && <Reports onBack={() => setView('home')} />}
+      {view === 'institutions' && <Institutions onBack={() => setView('home')} />}
           <footer className="mt-10 flex flex-col gap-1 text-[11px] text-muted sm:flex-row sm:justify-between">
             <span>Tororo Archdiocese · Sacramental Records Management</span>
             <span>Faith · Community · Record</span>
