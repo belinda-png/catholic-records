@@ -14,23 +14,18 @@ export const EXPENDITURE_ITEMS = [
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-export const currentFinancialYear = () => {
-  const d = new Date();
-  return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1;
-};
+export const currentYear = () => new Date().getFullYear();
 
-export const financialYearLabel = (year: number) => `${year}/${String(year + 1).slice(2)}`;
-
-export const quarterMonths = (year: number, q: number) => {
-  const start = [6, 9, 0, 3][q - 1];
-  const y = q <= 2 ? year : year + 1;
-  return [0, 1, 2].map((i) => ({ name: MONTHS[start + i], year: y }));
-};
+// Q1 January to March, Q2 April to June, Q3 July to September, Q4 October to December
+export const quarterMonths = (year: number, q: number) =>
+[0, 1, 2].map((i) => ({ name: MONTHS[(q - 1) * 3 + i], year }));
 
 export const quarterTitle = (year: number, q: number) => {
   const m = quarterMonths(year, q);
-  return `${m[0].name} to ${m[2].name} ${m[2].year}`;
+  return `${m[0].name} to ${m[2].name} ${year}`;
 };
+
+export const STATUS_LABEL: Record<string, string> = { NONE: 'Not started', DRAFT: 'Draft', SUBMITTED: 'Submitted' };
 
 export const num = (v: unknown) => {
   const n = parseFloat(String(v ?? '').replace(/,/g, ''));
@@ -49,4 +44,4 @@ export interface FinanceData {
 export const emptyFinance = (): FinanceData => ({ income: {}, expenditure: {}, balances: {}, meta: {} });
 
 export const sectionTotal = (section?: Record<string, string[]>) =>
-  Object.values(section ?? {}).reduce((a, row) => a + row.reduce((s, v) => s + num(v), 0), 0);
+Object.values(section ?? {}).reduce((a, row) => a + row.reduce((s, v) => s + num(v), 0), 0);
