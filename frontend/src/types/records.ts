@@ -1,6 +1,6 @@
 export type SacramentType = 'baptism' | 'conversion' | 'communion' | 'confirmation' | 'matrimony';
 export type Gender = 'Male' | 'Female';
-export type AppView = 'dashboard' | 'people' | 'records';
+export type AppView = 'home' | 'dashboard' | 'people' | 'records' | 'finance' | 'reports';
 export type CandidateType = 'child' | 'adult';
 
 export interface Parish {
