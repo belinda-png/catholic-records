@@ -1,14 +1,17 @@
 import React from 'react';
 import { AppShell } from './components/AppShell';
+import { FinanceProvider } from './contexts/FinanceContext';
 import { RecordsProvider } from './contexts/RecordsContext';
 import { UIProvider } from './contexts/UIContext';
 
 export function App() {
   return (
     <RecordsProvider>
-      <UIProvider>
-        <AppShell />
-      </UIProvider>
-    </RecordsProvider>);
-
+      <FinanceProvider>
+        <UIProvider>
+          <AppShell />
+        </UIProvider>
+      </FinanceProvider>
+    </RecordsProvider>
+  );
 }

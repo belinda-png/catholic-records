@@ -1,52 +1,74 @@
-export const INCOME_ITEMS = [
-  'Church Support', 'Easter / Christmas Collection', 'Offertory', 'Baptism', 'Marriage / Burials',
-  'First Holy Communion', 'Gifts (Local)', 'Mass Intentions', 'Gifts (Foreign)', 'Special Collections',
-  'Projects', 'Confirmation', 'Diocesan Grants', 'Ordination', 'Seminary Fund', 'Loan Received',
-  'Loan Recovered', 'Others'
-];
+import { endOfMonth, format } from 'date-fns';
+import { expenditureItems, incomeItems } from '../data/financeItems';
+import { quarters } from '../data/quarters';
+import { FinancialReturn, LedgerValues, Quarter, QuarterInfo } from '../types/finance';
+import { todayISO } from './format';
 
-export const EXPENDITURE_ITEMS = [
-  'Household', 'Domestic wages', 'Catechist & Pastoral Work', 'Parish Council', 'Courses', 'Transport',
-  'Buildings / Repair', 'Medical', 'Office / Administration', 'Parish Levy', 'Pension Scheme',
-  'Special Collections', 'Church / Cult', 'Projects', 'Ordination', 'Loan given out', 'Loan paid back',
-  'Seminary Fund', 'Electricity', 'Water', 'Telephone', 'Parish Allowance for Priests', 'Confirmation', 'Others'
-];
-
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-export const currentFinancialYear = () => {
-  const d = new Date();
-  return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1;
-};
-
-export const financialYearLabel = (year: number) => `${year}/${String(year + 1).slice(2)}`;
-
-export const quarterMonths = (year: number, q: number) => {
-  const start = [6, 9, 0, 3][q - 1];
-  const y = q <= 2 ? year : year + 1;
-  return [0, 1, 2].map((i) => ({ name: MONTHS[start + i], year: y }));
-};
-
-export const quarterTitle = (year: number, q: number) => {
-  const m = quarterMonths(year, q);
-  return `${m[0].name} to ${m[2].name} ${m[2].year}`;
-};
-
-export const num = (v: unknown) => {
-  const n = parseFloat(String(v ?? '').replace(/,/g, ''));
-  return isNaN(n) ? 0 : n;
-};
-
-export const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
-
-export interface FinanceData {
-  income: Record<string, string[]>;
-  expenditure: Record<string, string[]>;
-  balances: Record<string, string>;
-  meta: Record<string, string>;
+export function getQuarter(q: Quarter): QuarterInfo {
+  return quarters[q - 1];
 }
 
-export const emptyFinance = (): FinanceData => ({ income: {}, expenditure: {}, balances: {}, meta: {} });
+export function formatAmount(value: number): string {
+  return new Intl.NumberFormat('en-UG').format(value);
+}
 
-export const sectionTotal = (section?: Record<string, string[]>) =>
-  Object.values(section ?? {}).reduce((a, row) => a + row.reduce((s, v) => s + num(v), 0), 0);
+export function formatUGX(value: number): string {
+  return `UGX ${formatAmount(value)}`;
+}
+
+export function quarterBounds(year: number, q: Quarter): { start: Date; end: Date } {
+  const info = getQuarter(q);
+  const start = new Date(year, info.startMonth - 1, 1);
+  const end = endOfMonth(new Date(year, info.startMonth + 1, 1));
+  return { start, end };
+}
+
+export function formatBound(date: Date, style: 'short' | 'long'): string {
+  return style === 'short' ? format(date, 'dd/MM/yyyy') : format(date, 'do MMMM yyyy');
+}
+
+export function monthTotals(values: LedgerValues, items: string[]): number[] {
+  return [0, 1, 2].map((m) => items.reduce((sum, item) => sum + (values[item]?.[m] ?? 0), 0));
+}
+
+export function sectionTotal(values: LedgerValues, items: string[]): number {
+  return monthTotals(values, items).reduce((a, b) => a + b, 0);
+}
+
+export function rowTotal(row?: number[]): number {
+  return (row ?? []).reduce((a, b) => a + (b || 0), 0);
+}
+
+export function summarizeReturn(ret: FinancialReturn) {
+  const income = sectionTotal(ret.income, incomeItems);
+  const expenditure = sectionTotal(ret.expenditure, expenditureItems);
+  const opening = ret.openingBank + ret.openingCash;
+  const expectedClosing = opening + income - expenditure;
+  const closing = ret.closingBank + ret.closingCash;
+  return { income, expenditure, opening, expectedClosing, closing };
+}
+
+export function emptyReturn(parishId: string, year: number, quarter: Quarter): FinancialReturn {
+  return {
+    parishId,
+    year,
+    quarter,
+    income: {},
+    expenditure: {},
+    openingBank: 0,
+    openingCash: 0,
+    closingBank: 0,
+    closingCash: 0,
+    preparedBy: '',
+    bankName: '',
+    accountName: '',
+    accountNo: '',
+    status: 'draft',
+    updatedOn: todayISO(),
+  };
+}
+
+export function parseAmount(text: string): number {
+  const digits = text.replace(/[^0-9]/g, '');
+  return digits ? Math.min(Number(digits), 999_999_999_999) : 0;
+}
