@@ -1,34 +1,25 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MenuIcon } from 'lucide-react';
+import { AppView } from '../types/records';
 import { Dashboard } from '../pages/Dashboard';
-import { Finance } from '../pages/Finance';
-import { Home } from '../pages/Home';
-import { Institutions } from '../pages/Institutions';
 import { People } from '../pages/People';
 import { Records } from '../pages/Records';
-import { Reports } from '../pages/Reports';
-import { Quarter } from '../types/finance';
-import { AppView, ReportType } from '../types/records';
-import { getQuarter } from '../utils/finance';
 import { ModalHost } from './ModalHost';
 import { Sidebar } from './Sidebar';
+import { Home } from '../pages/Home';
+import { Finance } from '../pages/Finance';
 
-const crumbs: Record<AppView, string[]> = {
-  home: ['Home'],
-  dashboard: ['Sacraments', 'Dashboard'],
-  people: ['Sacraments', 'People directory'],
-  records: ['Sacraments', 'Sacramental records'],
-  finance: ['Finance'],
-  reports: ['Reports'],
-  institutions: ['Institutions'],
+const titles: Record<AppView, string> = {
+  home: 'Homwe',
+  dashboard: 'Dashboard',
+  people: 'People directory',
+  records: 'Sacramental records'
 };
 
 export function AppShell() {
-  const [view, setView] = useState<AppView>('home');
+  const [view, setView] = useState<AppView>('Home');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [financeQuarter, setFinanceQuarter] = useState<Quarter | null>(null);
-  const [reportType, setReportType] = useState<ReportType>('sacraments');
 
   const navigate = (next: AppView) => {
     setView(next);
@@ -75,28 +66,15 @@ export function AppShell() {
           </p>
         </header>
 
-       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-10 print:max-w-none print:p-0">
-          {view === 'home' && (
-            <Home
-              onNavigate={navigate}
-              onOpenQuarter={(q) => {
-                navigate('finance');
-                setFinanceQuarter(q);
-              }}
-              onOpenReport={(t) => {
-                setReportType(t);
-                navigate('reports');
-              }}
-            />
-          )}
+        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
           {view === 'dashboard' && <Dashboard onViewAllPeople={() => navigate('people')} />}
           {view === 'people' && <People />}
           {view === 'records' && <Records />}
-          {view === 'finance' && <Finance quarter={financeQuarter} onQuarterChange={setFinanceQuarter} />}
-          {view === 'reports' && <Reports reportType={reportType} onReportTypeChange={setReportType} />}
-          {view === 'institutions' && <Institutions />}
-          <footer className="mt-10 flex flex-col gap-1 text-[11px] text-muted sm:flex-row sm:justify-between print:hidden">
-            <span>Tororo Archdiocese · Records Management</span>
+          {view === 'home' && <Home onNavigate={setView} />}
+          {view === 'finance' && <Finance onBack={() => setView('home')} />}
+          {view === 'reports' && <Reports onBack={() => setView('home')} />}
+          <footer className="mt-10 flex flex-col gap-1 text-[11px] text-muted sm:flex-row sm:justify-between">
+            <span>Tororo Archdiocese · Sacramental Records Management</span>
             <span>Faith · Community · Record</span>
           </footer>
         </main>
