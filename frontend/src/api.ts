@@ -115,5 +115,16 @@ export const fetchFinanceYear = (year: number, parish?: string) =>
 export const fetchFinanceQuarter = (parish: string, year: number, quarter: number) =>
   request<any>(`/finance/${parish}/${year}/${quarter}/`);
 
-export const saveFinanceQuarter = (parish: string, year: number, quarter: number, data: unknown) =>
-  request<any>(`/finance/${parish}/${year}/${quarter}/`, { method: "PUT", body: JSON.stringify({ data }) });
+export const saveFinanceQuarter = (parish: string, year: number, quarter: number, data: unknown, action: 'save' | 'submit' | 'reopen') =>
+  request<any>(`/finance/${parish}/${year}/${quarter}/`, { method: "PUT", body: JSON.stringify({ data, action }) });
+
+export const fetchInstitutions = () => list("/institutions/");
+
+export const saveInstitution = (id: number | null, body: unknown) =>
+  request<any>(id ? `/institutions/${id}/` : "/institutions/", {
+    method: id ? "PATCH" : "POST",
+    body: JSON.stringify(body),
+  });
+
+export const deleteInstitution = (id: number) =>
+  request<void>(`/institutions/${id}/`, { method: "DELETE" });
