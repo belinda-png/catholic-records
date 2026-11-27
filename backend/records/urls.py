@@ -8,6 +8,7 @@ from .views import (
     MatrimonyViewSet,
     DocumentViewSet,
 )
+from .institutions import InstitutionViewSet
 
 router = DefaultRouter()
 router.register("parishes", ParishViewSet, basename="parish")
@@ -16,6 +17,7 @@ router.register("communions", CommunionViewSet, basename="communion")
 router.register("confirmations", ConfirmationViewSet, basename="confirmation")
 router.register("matrimonies", MatrimonyViewSet, basename="matrimony")
 router.register("documents", DocumentViewSet, basename="document")
+router.register("institutions", InstitutionViewSet, basename="institution")
 
 urlpatterns = router.urls
 from .finance import finance_detail, finance_list
@@ -23,5 +25,5 @@ from django.urls import path, include
 
 urlpatterns = router.urls + [
     path("finance/", finance_list),
-    path("finance/<int:parish_id>/<int:year>/<int:quarter>/", finance_detail),
+     path("finance/<int:parish_id>/<int:year>/<int:quarter>/", finance_detail),
 ]
