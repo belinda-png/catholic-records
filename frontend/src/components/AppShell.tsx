@@ -7,6 +7,11 @@ import { People } from '../pages/People';
 import { Records } from '../pages/Records';
 import { ModalHost } from './ModalHost';
 import { Sidebar } from './Sidebar';
+import {Home} from '../pages/Home';
+import { Finance } from '../pages/Finance';
+import { Reports } from '../pages/Reports';
+import { Institutions } from '../pages/Institutions';
+
 
 const titles: Record<AppView, string> = {
   home: 'Homwe',
