@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { MenuIcon } from 'lucide-react';
 import { AppView } from '../types/records';
 import { Dashboard } from '../pages/Dashboard';
-import { People } from '../pages/People';
+// import {People} from '../pages/People';
 import { Records } from '../pages/Records';
 import { ModalHost } from './ModalHost';
 import { Sidebar } from './Sidebar';
