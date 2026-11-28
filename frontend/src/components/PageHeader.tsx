@@ -27,7 +27,7 @@ const memberCount =
           <ChurchIcon className="h-7 w-7" aria-hidden="true" />
         </span>
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.18em] text-gold">TORORO ARCHDIOCESE</p>
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-gold">ARCHDIOCESE OF TORORO</p>
           <h1 className="text-3xl font-semibold tracking-tight text-forest sm:text-4xl">{title}</h1>
           <p className="mt-1 text-sm text-muted">{description}</p>
         </div>

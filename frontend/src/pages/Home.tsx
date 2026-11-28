@@ -48,14 +48,14 @@ export function Home({ onNavigate }: { onNavigate: (v: AppView) => void }) {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <button type="button" className={item} onClick={() => openSacrament('baptism')}>Baptism</button>
+            {/* <button type="button" className={item} onClick={() => openSacrament('baptism')}>Baptism</button>
             <button type="button" className={item} onClick={() => openSacrament('conversion')}>Conversion</button>
             <button type="button" className={item} onClick={() => openSacrament('communion')}>First Holy Communion</button>
             <button type="button" className={item} onClick={() => openSacrament('confirmation')}>Confirmation</button>
-            <button type="button" className={item} onClick={() => openSacrament('matrimony')}>Holy Matrimony</button>
-            <button type="button" className={item} onClick={openDocuments}><FolderOpenIcon className="h-4 w-4" /> Documents</button>
-            <button type="button" className={item} onClick={() => onNavigate('people')}><UsersIcon className="h-4 w-4" /> People directory</button>
-            <button type="button" className={item} onClick={() => onNavigate('records')}><ScrollTextIcon className="h-4 w-4" /> Sacramental records</button>
+            <button type="button" className={item} onClick={() => openSacrament('matrimony')}>Holy Matrimony</button> */}
+            {/* <button type="button" className={item} onClick={openDocuments}><FolderOpenIcon className="h-4 w-4" /> Documents</button> */}
+            {/* <button type="button" className={item} onClick={() => onNavigate('people')}><UsersIcon className="h-4 w-4" /> People directory</button>
+            <button type="button" className={item} onClick={() => onNavigate('records')}><ScrollTextIcon className="h-4 w-4" /> Sacramental records</button> */}
           </div>
         </section>
 

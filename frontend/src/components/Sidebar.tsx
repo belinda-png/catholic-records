@@ -37,7 +37,7 @@ export function Sidebar({ view, onNavigate, onClose }: SidebarProps) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold leading-tight">Parish Records</p>
-          <p className="text-[10px] font-medium tracking-[0.16em] text-white/60">TORORO ARCHDIOCESE</p>
+          <p className="text-[10px] font-medium tracking-[0.16em] text-white/60">ARCHDIOCESE OF TORORO</p>
         </div>
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Close menu" className="grid h-8 w-8 place-items-center rounded-lg text-white/70 hover:bg-white/10">
