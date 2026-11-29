@@ -74,3 +74,20 @@ class PendingRegistration(models.Model):
 
     def __str__(self):
         return f"{self.full_name} - {self.email}"
+
+class Subscription(models.Model):
+    PENDING, APPROVED, REJECTED = "PENDING", "APPROVED", "REJECTED"
+    STATUSES = [(PENDING, "Pending"), (APPROVED, "Approved"), (REJECTED, "Rejected")]
+
+    parish = models.ForeignKey(Parish, on_delete=models.CASCADE, related_name="subscriptions")
+    year = models.PositiveSmallIntegerField()
+    amount = models.PositiveIntegerField(default=0)
+    reference = models.CharField(max_length=100)
+    paid_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
+                                on_delete=models.SET_NULL, related_name="+")
+    status = models.CharField(max_length=10, choices=STATUSES, default=PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.parish.name} {self.year} ({self.status})"    

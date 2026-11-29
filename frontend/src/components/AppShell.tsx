@@ -10,6 +10,7 @@ import { Sidebar } from './Sidebar';
 import {Home} from '../pages/Home';
 import { Finance } from '../pages/Finance';
 import { Reports } from '../pages/Reports';
+import {people} from '../pages/People';
 import { Institutions } from '../pages/Institutions';
 
 
