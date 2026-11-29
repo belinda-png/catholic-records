@@ -26,6 +26,11 @@ from django.utils.html import escape
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from records.models import Parish
 from django.db.models import ProtectedError
+from django.conf import settings
+from rest_framework.permissions import IsAuthenticated
+
+from .models import Subscription
+from .subscription import now_local, paid_years, user_parish, year_end
 
 @api_view(["GET"])
 @authentication_classes([])
