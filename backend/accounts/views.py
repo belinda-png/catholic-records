@@ -39,7 +39,111 @@ def public_parishes(request):
     return Response(list(Parish.objects.filter(is_active=True).values("id", "name")))
 User = get_user_model()
 
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def session_info(request):
+    user = request.user
+    now = now_local()
+    year = now.year
+    days_left = (year_end(year).date() - now.date()).days
 
+    paid, pending, parish_name = set(), set(), None
+    if not user.is_superuser:
+        parish = user_parish(user)
+        if parish is None:
+            return Response({"detail": "Staff profile not found."}, status=403)
+        parish_name = parish.name
+        paid = paid_years(parish)
+        pending = set(
+            Subscription.objects.filter(parish=parish, status=Subscription.PENDING)
+            .values_list("year", flat=True)
+        )
+
+    return Response({
+        "year": year,
+        "expires_at": year_end(year).isoformat(),
+        "days_left": days_left,
+        "renewal_window": days_left <= settings.RENEWAL_WINDOW_DAYS,
+        "is_admin": user.is_superuser,
+        "parish_name": parish_name,
+        "paid_current": user.is_superuser or year in paid,
+        "paid_next": user.is_superuser or (year + 1) in paid,
+        "pending_years": sorted(pending),
+        "amount": settings.SUBSCRIPTION_AMOUNT,
+        "currency": settings.SUBSCRIPTION_CURRENCY,
+        "instructions": settings.PAYMENT_INSTRUCTIONS,
+    })
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def submit_payment(request):
+    user = request.user
+    if user.is_superuser:
+        return Response({"error": "Admins do not pay."}, status=400)
+    parish = user_parish(user)
+    if parish is None:
+        return Response({"error": "Staff profile not found."}, status=403)
+
+    try:
+        year = int(request.data.get("year"))
+    except (TypeError, ValueError):
+        return Response({"error": "Invalid year."}, status=400)
+    this_year = now_local().year
+    if year not in (this_year, this_year + 1):
+        return Response({"error": "You can only pay for this year or next year."}, status=400)
+
+    reference = (request.data.get("reference") or "").strip()
+    if len(reference) < 4:
+        return Response({"error": "Enter the transaction ID from your payment message."}, status=400)
+
+    if Subscription.objects.filter(parish=parish, year=year, status=Subscription.APPROVED).exists():
+        return Response({"error": f"{year} is already paid."}, status=400)
+    if Subscription.objects.filter(reference__iexact=reference).exclude(status=Subscription.REJECTED).exists():
+        return Response({"error": "This transaction ID has already been used."}, status=400)
+
+    Subscription.objects.filter(parish=parish, year=year, status=Subscription.PENDING).delete()
+    Subscription.objects.create(
+        parish=parish, year=year, amount=settings.SUBSCRIPTION_AMOUNT, reference=reference, paid_by=user
+    )
+    return Response({"status": "PENDING"}, status=201)
+
+
+@api_view(["GET"])
+def admin_subscriptions(request):
+    if not request.user.is_superuser:
+        return Response({"detail": "Admins only."}, status=403)
+
+    year = now_local().year
+    paid_ids = Subscription.objects.filter(year=year, status=Subscription.APPROVED).values_list("parish_id", flat=True)
+    unpaid = list(Parish.objects.filter(is_active=True).exclude(id__in=paid_ids).values_list("name", flat=True))
+    rows = [
+        {"id": s.id, "parish": s.parish.name, "year": s.year, "amount": s.amount,
+         "reference": s.reference, "status": s.status,
+         "by": s.paid_by.email if s.paid_by else "", "created_at": s.created_at}
+        for s in Subscription.objects.select_related("parish", "paid_by").order_by("-created_at")[:100]
+    ]
+    return Response({"year": year, "unpaid": unpaid, "payments": rows})
+
+
+@api_view(["POST"])
+def admin_subscription_action(request, sub_id, action):
+    if not request.user.is_superuser:
+        return Response({"detail": "Admins only."}, status=403)
+    try:
+        sub = Subscription.objects.get(id=sub_id)
+    except Subscription.DoesNotExist:
+        return Response({"error": "Payment not found."}, status=404)
+
+    if action == "approve":
+        sub.status = Subscription.APPROVED
+        sub.approved_at = timezone.now()
+    elif action == "reject":
+        sub.status = Subscription.REJECTED
+    else:
+        return Response({"error": "Unknown action."}, status=400)
+    sub.save()
+    return Response({"id": sub.id, "status": sub.status})
 def generate_username(email):
     """
     Generate a valid, unique username from an email address.
