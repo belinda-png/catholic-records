@@ -128,3 +128,9 @@ export const saveInstitution = (id: number | null, body: unknown) =>
 
 export const deleteInstitution = (id: number) =>
   request<void>(`/institutions/${id}/`, { method: "DELETE" });
+
+export const fetchSession = () => request<any>("/auth/session/");
+export const submitPayment = (year: number, reference: string) => post("/auth/subscription/", { year, reference });
+export const fetchAdminSubscriptions = () => request<any>("/auth/admin-subscriptions/");
+export const actOnSubscription = (id: number, action: 'approve' | 'reject') =>
+  post(`/auth/admin-subscriptions/${id}/${action}/`, {});
