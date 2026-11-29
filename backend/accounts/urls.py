@@ -22,4 +22,8 @@ urlpatterns = [
     path("admin-parishes/", admin_create_parish),
     path("admin-parishes/<int:parish_id>/reset-code/", admin_reset_parish_code),
     path("admin-parishes/<int:parish_id>/", admin_parish_detail),
+    path("session/", session_info),
+    path("subscription/", submit_payment),
+    path("admin-subscriptions/", admin_subscriptions),
+    path("admin-subscriptions/<int:sub_id>/<str:action>/", admin_subscription_action),
 ]
