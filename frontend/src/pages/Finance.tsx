@@ -68,38 +68,40 @@ function QuarterForm({ parishId, year, quarter, onBack }: { parishId: string; ye
     setBusy('');
   };
 
-  const table = (title: string, s: Section, items: string[]) =>
-  <div className="overflow-x-auto rounded-xl border border-line">
-      <table className="w-full text-sm">
-        <caption className="bg-cream px-3 py-2 text-left text-xs font-semibold tracking-wider text-forest">{title}</caption>
-        <thead>
-          <tr className="text-left text-[10px] tracking-wider text-muted">
-            <th className="px-3 py-2">ITEM</th>
-            {months.map((m) => <th key={m.name} className="px-2 py-2 text-right">{m.name.toUpperCase()}</th>)}
-            <th className="px-2 py-2 text-right">TOTAL</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {items.map((it) =>
-        <tr key={it}>
-              <td className="px-3 py-1.5 text-ink">{it}</td>
-              {[0, 1, 2].map((i) =>
-          <td key={i} className="px-1 py-1">
-                  <input inputMode="decimal" disabled={readOnly} value={cell(s, it, i)} onChange={(e) => setCell(s, it, i, e.target.value)}
-            className="w-24 rounded-md border border-line bg-paper px-2 py-1 text-right text-sm outline-none focus:border-forest-500 disabled:bg-cream print:border-0" />
-                </td>
-          )}
-              <td className="px-2 py-1.5 text-right font-medium text-forest">{fmt([0, 1, 2].reduce((a, i) => a + num(cell(s, it, i)), 0))}</td>
-            </tr>
+const table = (title: string, s: Section, items: string[]) =>
+<div className="overflow-x-auto rounded-xl border border-line">
+    <table className="w-full text-sm">
+      <thead>
+        <tr>
+          <th colSpan={5} className="bg-cream px-3 py-3 text-center text-sm font-bold tracking-[0.25em] text-forest">{title}</th>
+        </tr>
+        <tr className="text-left text-[10px] tracking-wider text-muted">
+          <th className="px-3 py-2">ITEM</th>
+          {months.map((m) => <th key={m.name} className="px-2 py-2 text-right">{m.name.toUpperCase()}</th>)}
+          <th className="px-2 py-2 text-right">TOTAL</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-line">
+        {items.map((it) =>
+      <tr key={it}>
+            <td className="px-3 py-1.5 text-ink">{it}</td>
+            {[0, 1, 2].map((i) =>
+        <td key={i} className="px-1 py-1">
+                <input inputMode="decimal" disabled={readOnly} value={cell(s, it, i)} onChange={(e) => setCell(s, it, i, e.target.value)}
+          className="w-24 rounded-md border border-line bg-paper px-2 py-1 text-right text-sm outline-none focus:border-forest-500 disabled:bg-cream print:border-0" />
+              </td>
         )}
-          <tr className="bg-cream font-semibold text-forest">
-            <td className="px-3 py-2">TOTAL</td>
-            {[0, 1, 2].map((i) => <td key={i} className="px-2 py-2 text-right">{fmt(items.reduce((a, it) => a + num(cell(s, it, i)), 0))}</td>)}
-            <td className="px-2 py-2 text-right">{fmt(s === 'income' ? incomeTotal : expenditureTotal)}</td>
+            <td className="px-2 py-1.5 text-right font-medium text-forest">{fmt([0, 1, 2].reduce((a, i) => a + num(cell(s, it, i)), 0))}</td>
           </tr>
-        </tbody>
-      </table>
-    </div>;
+      )}
+        <tr className="bg-cream font-semibold text-forest">
+          <td className="px-3 py-2">TOTAL</td>
+          {[0, 1, 2].map((i) => <td key={i} className="px-2 py-2 text-right">{fmt(items.reduce((a, it) => a + num(cell(s, it, i)), 0))}</td>)}
+          <td className="px-2 py-2 text-right">{fmt(s === 'income' ? incomeTotal : expenditureTotal)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>;
 
   const money = (label: string, key: string) =>
   <label className="flex items-center justify-between gap-3 text-sm">
