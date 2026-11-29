@@ -10,6 +10,10 @@ from .views import (
     admin_overview,
     admin_create_parish,
     admin_reset_parish_code,
+    session_info,
+    submit_payment,
+    admin_subscription_action,
+    admin_subscriptions,
 )
 
 urlpatterns = [
