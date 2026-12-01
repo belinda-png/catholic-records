@@ -137,3 +137,7 @@ export const actOnSubscription = (id: number, action: 'approve' | 'reject') =>
 export const startPayment = (year: number) => post("/auth/payments/start/", { year });
 export const verifyPayment = (body: { tx_ref?: string; transaction_id?: string; year?: number }) =>
   post("/auth/payments/verify/", body);
+export const fetchAdminControl = () => request<any>("/auth/admin/control/");
+export const adminStaffAction = (id: number, action: 'activate' | 'deactivate') => post(`/auth/admin/staff/${id}/${action}/`, {});
+export const adminParishAction = (id: number, action: 'activate' | 'deactivate' | 'grant') => post(`/auth/admin/parishes/${id}/${action}/`, {});
+export const adminDeletePending = (id: number) => request<void>(`/auth/admin/pending/${id}/`, { method: "DELETE" });
