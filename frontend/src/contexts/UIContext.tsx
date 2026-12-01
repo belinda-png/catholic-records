@@ -16,7 +16,7 @@ export type ModalState =
   | { kind: 'import'; type: SacramentType }
   | { kind: 'documents' }
   | { kind: 'editPerson'; personId: string }
-  | { kind: 'admin' }
+  // | { kind: 'admin' }
   | { kind: 'profile'; stack: string[] };
 
 interface UIContextValue {
