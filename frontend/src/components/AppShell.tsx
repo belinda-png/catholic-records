@@ -13,7 +13,11 @@ import { Reports } from '../pages/Reports';
 import { People } from '../pages/People';
 import { Institutions } from '../pages/Institutions';
 
-
+const BACK: Partial<Record<AppView, { to: AppView; label: string }>> = {
+  dashboard: { to: 'home', label: 'Home' },
+  people: { to: 'home', label: 'Home' },
+  records: { to: 'dashboard', label: 'Sacraments' }
+};
 const titles: Record<AppView, string> = {
   home: 'Homwe',
   dashboard: 'Dashboard',
