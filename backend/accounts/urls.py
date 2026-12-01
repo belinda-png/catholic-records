@@ -30,4 +30,11 @@ urlpatterns = [
     path("subscription/", submit_payment),
     path("admin-subscriptions/", admin_subscriptions),
     path("admin-subscriptions/<int:sub_id>/<str:action>/", admin_subscription_action),
+    path("payments/start/", start_payment),
+    path("payments/verify/", verify_payment),
+    path("payments/webhook/", payment_webhook),
+    path("admin/control/", admin_control),
+    path("admin/staff/<int:user_id>/<str:action>/", admin_staff_action),
+    path("admin/parishes/<int:parish_id>/<str:action>/", admin_parish_action),
+    path("admin/pending/<int:pending_id>/", admin_pending_delete),
 ]
