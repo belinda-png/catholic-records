@@ -14,6 +14,13 @@ from .views import (
     submit_payment,
     admin_subscription_action,
     admin_subscriptions,
+    start_payment,
+    verify_payment,
+    payment_webhook,
+    admin_control,
+    admin_staff_action,
+    admin_parish_action,
+    admin_pending_delete,
 )
 
 urlpatterns = [
