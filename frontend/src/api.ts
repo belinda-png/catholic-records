@@ -134,3 +134,6 @@ export const submitPayment = (year: number, reference: string) => post("/auth/su
 export const fetchAdminSubscriptions = () => request<any>("/auth/admin-subscriptions/");
 export const actOnSubscription = (id: number, action: 'approve' | 'reject') =>
   post(`/auth/admin-subscriptions/${id}/${action}/`, {});
+export const startPayment = (year: number) => post("/auth/payments/start/", { year });
+export const verifyPayment = (body: { tx_ref?: string; transaction_id?: string; year?: number }) =>
+  post("/auth/payments/verify/", body);
