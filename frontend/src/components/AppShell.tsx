@@ -1,33 +1,42 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MenuIcon } from 'lucide-react';
+import { getUser } from '../auth';
 import { AppView } from '../types/records';
+import { Admin } from '../pages/Admin';
 import { Dashboard } from '../pages/Dashboard';
-// import {People} from '../pages/People';
+import { Finance } from '../pages/Finance';
+import { Home } from '../pages/Home';
+import { Institutions } from '../pages/Institutions';
+import { People } from '../pages/People';
 import { Records } from '../pages/Records';
+import { Reports } from '../pages/Reports';
+import { BackBar } from './BackBar';
 import { ModalHost } from './ModalHost';
 import { Sidebar } from './Sidebar';
-import {Home} from '../pages/Home';
-import { Finance } from '../pages/Finance';
-import { Reports } from '../pages/Reports';
-import { People } from '../pages/People';
-import { Institutions } from '../pages/Institutions';
 
+// Where the back button on each page leads
 const BACK: Partial<Record<AppView, { to: AppView; label: string }>> = {
   dashboard: { to: 'home', label: 'Home' },
   people: { to: 'home', label: 'Home' },
   records: { to: 'dashboard', label: 'Sacraments' }
 };
+
 const titles: Record<AppView, string> = {
-  home: 'Homwe',
-  dashboard: 'Dashboard',
+  home: 'Home',
+  dashboard: 'Sacraments',
   people: 'People directory',
-  records: 'Sacramental records'
+  records: 'Sacramental records',
+  finance: 'Finance',
+  reports: 'Reports',
+  institutions: 'Institutions',
+  admin: 'Control room'
 };
 
 export function AppShell() {
   const [view, setView] = useState<AppView>('home');
   const [menuOpen, setMenuOpen] = useState(false);
+  const isAdmin = getUser()?.role === 'admin';
 
   const navigate = (next: AppView) => {
     setView(next);
@@ -35,15 +44,17 @@ export function AppShell() {
     window.scrollTo({ top: 0 });
   };
 
+  const back = BACK[view];
+
   return (
     <div className="min-h-screen w-full bg-cream">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden lg:block print:hidden">
         <Sidebar view={view} onNavigate={navigate} />
       </aside>
 
       <AnimatePresence>
         {menuOpen &&
-        <div className="fixed inset-0 z-40 lg:hidden">
+        <div className="fixed inset-0 z-40 lg:hidden print:hidden">
             <motion.div className="absolute inset-0 bg-ink/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setMenuOpen(false)} />
             <motion.aside
             className="absolute inset-y-0 left-0"
@@ -51,15 +62,14 @@ export function AppShell() {
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
             transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}>
-            
               <Sidebar view={view} onNavigate={navigate} onClose={() => setMenuOpen(false)} />
             </motion.aside>
           </div>
         }
       </AnimatePresence>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-paper/95 px-4 backdrop-blur sm:px-8">
+      <div className="lg:pl-64 print:pl-0">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-paper/95 px-4 backdrop-blur sm:px-8 print:hidden">
           <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" className="grid h-9 w-9 place-items-center rounded-lg text-forest hover:bg-cream lg:hidden">
             <MenuIcon className="h-5 w-5" />
           </button>
@@ -75,16 +85,19 @@ export function AppShell() {
         </header>
 
         <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
+          {back && <BackBar label={back.label} onBack={() => navigate(back.to)} />}
+
+          {view === 'home' && <Home onNavigate={navigate} />}
           {view === 'dashboard' && <Dashboard onViewAllPeople={() => navigate('people')} />}
           {view === 'people' && <People />}
           {view === 'records' && <Records />}
-       {view === 'home' && <Home onNavigate={setView} />}
-      {view === 'finance' && <Finance onBack={() => setView('home')} />}
-      {view === 'reports' && <Reports onBack={() => setView('home')} />}
-      {view === 'institutions' && <Institutions onBack={() => setView('home')} />}
-        {view === 'admin' && <Admin onBack={() => setView('home')} />}
-          <footer className="mt-10 flex flex-col gap-1 text-[11px] text-muted sm:flex-row sm:justify-between">
-            <span>Archdiocese  Of Tororo·   Sacramental Records Management</span>
+          {view === 'finance' && <Finance onBack={() => navigate('home')} />}
+          {view === 'reports' && <Reports onBack={() => navigate('home')} />}
+          {view === 'institutions' && <Institutions onBack={() => navigate('home')} />}
+          {view === 'admin' && (isAdmin ? <Admin onBack={() => navigate('home')} /> : <Home onNavigate={navigate} />)}
+
+          <footer className="mt-10 flex flex-col gap-1 text-[11px] text-muted sm:flex-row sm:justify-between print:hidden">
+            <span>Archdiocese of Tororo · Sacramental Records Management</span>
             <span>Faith · Community · Record</span>
           </footer>
         </main>
@@ -92,5 +105,4 @@ export function AppShell() {
 
       <ModalHost />
     </div>);
-
 }
