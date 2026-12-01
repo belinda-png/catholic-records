@@ -66,9 +66,6 @@ export function ParishSelector({ refreshing, onRefresh }: ParishSelectorProps) {
           <RefreshCwIcon className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
           Refresh
         </button>
-        {!isStaff &&
-        <button type="button" onClick={openAdmin} className={secondaryButton}>Admin</button>
-        }
       </div>
     </section>);
 
