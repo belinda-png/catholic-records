@@ -23,7 +23,7 @@ export function ModalHost() {
       {modal.kind === 'editPerson' && <EditPersonModal key={`e-${modal.personId}`} personId={modal.personId} onClose={closeModal} />}
       {modal.kind === 'import' && <ImportModal key={`i-${modal.type}`} type={modal.type} onClose={closeModal} />}
       {modal.kind === 'documents' && <DocumentsModal key="documents" onClose={closeModal} />}
-      {modal.kind === 'admin' && <AdminDashboardModal key="admin" onClose={closeModal} />}
+      {/* {modal.kind === 'admin' && <AdminDashboardModal key="admin" onClose={closeModal} />} */}
       {modal.kind === 'profile' &&
       <PersonProfileModal
         key="profile"
