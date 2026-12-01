@@ -10,7 +10,7 @@ import { Modal } from './Modal';
 import { PersonProfileModal } from './PersonProfileModal';
 import { SacramentFormModal } from './SacramentFormModal';
 import { EditPersonModal } from './EditPersonModal';
-import {AdminDashboardModal} from './AdminDashboardModal';
+// import {AdminDashboardModal} from './AdminDashboardModal';
 export function ModalHost() {
   const { modal, closeModal, openProfile, backProfile, openSacrament, parishPrompt, chooseParish, cancelParishPrompt } = useUI();
   const { parishes } = useRecords();
