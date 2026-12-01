@@ -39,4 +39,4 @@ def has_access(user):
     if user.is_superuser:
         return True
     parish = user_parish(user)
-    return parish is not None and now_local().year in paid_years(parish)
+    return parish is not None and parish.is_active and now_local().year in paid_years(parish)
