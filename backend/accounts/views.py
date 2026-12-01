@@ -47,17 +47,15 @@ def session_info(request):
     year = now.year
     days_left = (year_end(year).date() - now.date()).days
 
-    paid, pending, parish_name = set(), set(), None
+    paid, pending, parish_name, parish_active = set(), set(), None, True
     if not user.is_superuser:
         parish = user_parish(user)
         if parish is None:
             return Response({"detail": "Staff profile not found."}, status=403)
-        parish_name = parish.name
+        parish_name, parish_active = parish.name, parish.is_active
         paid = paid_years(parish)
-        pending = set(
-            Subscription.objects.filter(parish=parish, status=Subscription.PENDING)
-            .values_list("year", flat=True)
-        )
+        pending = set(Subscription.objects.filter(parish=parish, status=Subscription.PENDING)
+                      .values_list("year", flat=True))
 
     return Response({
         "year": year,
@@ -66,12 +64,13 @@ def session_info(request):
         "renewal_window": days_left <= settings.RENEWAL_WINDOW_DAYS,
         "is_admin": user.is_superuser,
         "parish_name": parish_name,
+        "parish_active": parish_active,
         "paid_current": user.is_superuser or year in paid,
         "paid_next": user.is_superuser or (year + 1) in paid,
         "pending_years": sorted(pending),
         "amount": settings.SUBSCRIPTION_AMOUNT,
         "currency": settings.SUBSCRIPTION_CURRENCY,
-        "instructions": settings.PAYMENT_INSTRUCTIONS,
+        "payments_enabled": bool(settings.FLW_SECRET_KEY),
     })
 
 
