@@ -45,3 +45,23 @@ export const emptyFinance = (): FinanceData => ({ income: {}, expenditure: {}, b
 
 export const sectionTotal = (section?: Record<string, string[]>) =>
 Object.values(section ?? {}).reduce((a, row) => a + row.reduce((s, v) => s + num(v), 0), 0);
+
+
+export const LEVY_RATE = 0.25;
+export const LEVY_ITEM = 'Parish Levy';
+export const LEVY_SOURCES = [
+  'Church Support', 'Easter / Christmas Collection', 'Offertory', 'Baptism',
+  'Marriage / Burials', 'First Holy Communion', 'Gifts (Local)'
+];
+
+export const levyFor = (income: Record<string, string[]> | undefined, month: number) =>
+Math.round(LEVY_SOURCES.reduce((a, it) => a + num(income?.[it]?.[month]), 0) * LEVY_RATE * 100) / 100;
+
+// Returns the data with the Parish Levy row filled in
+export const applyLevy = (d: FinanceData): FinanceData => ({
+  ...d,
+  expenditure: {
+    ...d.expenditure,
+    [LEVY_ITEM]: [0, 1, 2].map((i) => {const v = levyFor(d.income, i);return v ? String(v) : '';})
+  }
+});
