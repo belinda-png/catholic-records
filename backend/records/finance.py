@@ -5,7 +5,12 @@ from rest_framework.response import Response
 from .models import FinanceReturn
 from .views import get_staff_parish, is_central_admin
 
+from accounts.subscription import now_local
 
+
+def _started(year, quarter):
+    now = now_local()
+    return (year, (quarter - 1) * 3 + 1) <= (now.year, now.month)
 def _can_use(user, parish_id):
     return is_central_admin(user) or get_staff_parish(user).id == int(parish_id)
 
@@ -33,6 +38,8 @@ def finance_list(request):
 def finance_detail(request, parish_id, year, quarter):
     if quarter not in (1, 2, 3, 4):
         return Response({"error": "Quarter must be 1 to 4."}, status=404)
+    if not _started(year, quarter):
+        return Response({"error": "This quarter has not started yet."}, status=403)
     if not _can_use(request.user, parish_id):
         return Response({"detail": "You can only use your own parish's finance."}, status=403)
 
