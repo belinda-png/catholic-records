@@ -1,6 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
+
+const SOURCES = ['/logo.png', '/icon-192.png'];
 
 export function ChurchLogo({ className = 'h-24 w-24' }: { className?: string }) {
+  const [i, setI] = useState(0);
+
+  if (i < SOURCES.length) {
+    return <img src={SOURCES[i]} alt="" className={`${className} rounded-full object-cover`} onError={() => setI(i + 1)} />;
+  }
   return (
     <svg viewBox="0 0 64 64" className={className} role="img" aria-label="Church logo">
       <circle cx="32" cy="32" r="31" fill="#0f3a2a" />
