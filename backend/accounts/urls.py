@@ -17,10 +17,17 @@ from .views import (
     start_payment,
     verify_payment,
     payment_webhook,
+)
+from .control import (
     admin_control,
     admin_staff_action,
     admin_parish_action,
     admin_pending_delete,
+)
+from .payments import (
+    start_payment,
+    verify_payment,
+    payment_webhook,
 )
 
 urlpatterns = [

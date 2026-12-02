@@ -148,7 +148,11 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["accounts.permissions.IsAuthenticatedAndPaid"],
 }
 
-SUBSCRIPTION_AMOUNT = int(os.environ.get("SUBSCRIPTION_AMOUNT", "0"))
+SUBSCRIPTION_AMOUNT = int(os.environ.get("SUBSCRIPTION_AMOUNT", "5000"))
 SUBSCRIPTION_CURRENCY = os.environ.get("SUBSCRIPTION_CURRENCY", "UGX")
-PAYMENT_INSTRUCTIONS = os.environ.get("PAYMENT_INSTRUCTIONS", "")
 RENEWAL_WINDOW_DAYS = int(os.environ.get("RENEWAL_WINDOW_DAYS", "30"))
+
+FLW_SECRET_KEY = os.environ.get("FLW_SECRET_KEY", "")
+FLW_WEBHOOK_HASH = os.environ.get("FLW_WEBHOOK_HASH", "")
+PAYMENT_OPTIONS = os.environ.get("PAYMENT_OPTIONS", "mobilemoneyuganda")
+SITE_URL = os.environ.get("SITE_URL", "http://localhost:5173")

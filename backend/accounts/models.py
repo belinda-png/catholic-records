@@ -88,6 +88,8 @@ class Subscription(models.Model):
     status = models.CharField(max_length=10, choices=STATUSES, default=PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
     approved_at = models.DateTimeField(null=True, blank=True)
-
+    tx_ref = models.CharField(max_length=80, unique=True, null=True, blank=True)
+    provider_id = models.CharField(max_length=60, blank=True)
+    note = models.CharField(max_length=200, blank=True) 
     def __str__(self):
         return f"{self.parish.name} {self.year} ({self.status})"    
