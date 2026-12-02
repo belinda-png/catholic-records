@@ -65,3 +65,7 @@ export const applyLevy = (d: FinanceData): FinanceData => ({
     [LEVY_ITEM]: [0, 1, 2].map((i) => {const v = levyFor(d.income, i);return v ? String(v) : '';})
   }
 });
+export const quarterOpen = (year: number, q: number, now = new Date()) =>
+year < now.getFullYear() ? true : year > now.getFullYear() ? false : now.getMonth() >= (q - 1) * 3;
+
+export const quarterOpensOn = (year: number, q: number) => `${quarterMonths(year, q)[0].name} ${year}`;
