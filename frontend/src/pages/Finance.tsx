@@ -25,6 +25,7 @@ function QuarterForm({ parishId, year, quarter, onBack }: { parishId: string; ye
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
   const readOnly = status === 'SUBMITTED';
+  const [carry, setCarry] = useState<{ q: number; title: string; status: string; closing: Closing } | null>(null);
 
   // The Parish Levy row is always worked out from the income typed in
   const calc = applyLevy(data);
