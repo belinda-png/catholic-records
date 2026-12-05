@@ -71,3 +71,24 @@ export const applyLevy = (d: FinanceData): FinanceData => ({
     [LEVY_ITEM]: [0, 1, 2].map((i) => {const v = levyFor(d.income, i);return v ? String(v) : '';})
   }
 });
+
+export interface Closing { bank: number; cash: number; total: number; entered: boolean }
+
+export const previousQuarter = (year: number, q: number) =>
+q === 1 ? { year: year - 1, quarter: 4 } : { year, quarter: q - 1 };
+
+// The balance a quarter ended with, or null when nothing was recorded
+export const closingBalance = (raw: Partial<FinanceData> | undefined | null): Closing | null => {
+  if (!raw) return null;
+  const d = applyLevy({ ...emptyFinance(), ...raw } as FinanceData);
+  const b = d.balances;
+
+  if (b.end_bank || b.end_cash) {
+    const bank = num(b.end_bank), cash = num(b.end_cash);
+    return { bank, cash, total: bank + cash, entered: true };
+  }
+  const hasAnything = Object.keys(raw.income ?? {}).length || Object.keys(raw.expenditure ?? {}).length || b.begin_bank || b.begin_cash;
+  if (!hasAnything) return null;
+  const total = num(b.begin_bank) + num(b.begin_cash) + sectionTotal(d.income) - sectionTotal(d.expenditure);
+  return { bank: 0, cash: 0, total, entered: false };
+};
