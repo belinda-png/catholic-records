@@ -31,7 +31,7 @@ export function Home({ onNavigate }: { onNavigate: (v: AppView) => void }) {
     }
   }, [year, isAdmin]);
 
-  const title = isStaff && user?.parish_name ? user.parish_name : 'Archdiocese Records';
+  const title = isStaff && user?.parish_name ? user.parish_name : 'Archdiocesan Records';
   const subtitle = isStaff ?
   'Sacraments, finance, reports and institutions for your parish, in one place.' :
   `Sacraments, finance, reports and institutions for all ${parishes.length} parishes, in one place.`;
@@ -67,11 +67,11 @@ export function Home({ onNavigate }: { onNavigate: (v: AppView) => void }) {
     </button>;
 
   return (
-    <div className="space-y-12 pb-8">
+    <div className="space-y-12 pb-4">
       <header className="flex items-center gap-6">
         <ChurchLogo className="h-24 w-24 shrink-0 shadow-sm" />
         <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-[0.25em] text-gold">TORORO ARCHDIOCESE</p>
+          <p className="text-xs font-bold tracking-[0.25em] text-gold sm:text-2xl">ARCHDIOCESE OF TORORO</p>
           <h1 className="mt-1 text-4xl font-bold text-forest sm:text-5xl">{title}</h1>
           <p className="mt-2 text-base text-muted">{subtitle}</p>
         </div>

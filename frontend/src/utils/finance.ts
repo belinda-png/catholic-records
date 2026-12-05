@@ -25,6 +25,12 @@ export const quarterTitle = (year: number, q: number) => {
   return `${m[0].name} to ${m[2].name} ${year}`;
 };
 
+// A quarter opens in its first month and stays open afterwards
+export const quarterOpen = (year: number, q: number, now = new Date()) =>
+year < now.getFullYear() ? true : year > now.getFullYear() ? false : now.getMonth() >= (q - 1) * 3;
+
+export const quarterOpensOn = (year: number, q: number) => `${quarterMonths(year, q)[0].name} ${year}`;
+
 export const STATUS_LABEL: Record<string, string> = { NONE: 'Not started', DRAFT: 'Draft', SUBMITTED: 'Submitted' };
 
 export const num = (v: unknown) => {
@@ -46,7 +52,7 @@ export const emptyFinance = (): FinanceData => ({ income: {}, expenditure: {}, b
 export const sectionTotal = (section?: Record<string, string[]>) =>
 Object.values(section ?? {}).reduce((a, row) => a + row.reduce((s, v) => s + num(v), 0), 0);
 
-
+// Parish Levy = 25% of these income lines, worked out for each month
 export const LEVY_RATE = 0.25;
 export const LEVY_ITEM = 'Parish Levy';
 export const LEVY_SOURCES = [
@@ -65,7 +71,3 @@ export const applyLevy = (d: FinanceData): FinanceData => ({
     [LEVY_ITEM]: [0, 1, 2].map((i) => {const v = levyFor(d.income, i);return v ? String(v) : '';})
   }
 });
-export const quarterOpen = (year: number, q: number, now = new Date()) =>
-year < now.getFullYear() ? true : year > now.getFullYear() ? false : now.getMonth() >= (q - 1) * 3;
-
-export const quarterOpensOn = (year: number, q: number) => `${quarterMonths(year, q)[0].name} ${year}`;
