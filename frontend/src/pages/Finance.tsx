@@ -5,8 +5,9 @@ import { CardArt } from '../components/CardArt';
 import { useRecords } from '../contexts/RecordsContext';
 import { useUI } from '../contexts/UIContext';
 import {
-  EXPENDITURE_ITEMS, FinanceData, INCOME_ITEMS, LEVY_ITEM, STATUS_LABEL, applyLevy, currentYear, emptyFinance,
-  fmt, num, quarterMonths, quarterOpen, quarterOpensOn, quarterTitle, sectionTotal
+  Closing, EXPENDITURE_ITEMS, FinanceData, INCOME_ITEMS, LEVY_ITEM, STATUS_LABEL, applyLevy, closingBalance,
+  currentYear, emptyFinance, fmt, num, previousQuarter, quarterMonths, quarterOpen, quarterOpensOn,
+  quarterTitle, sectionTotal
 } from '../utils/finance';
 import { parishName } from '../utils/sacraments';
 import { inputClass, primaryButton, secondaryButton } from '../utils/styles';
@@ -16,6 +17,8 @@ type Section = 'income' | 'expenditure';
 const badge = (s: string) =>
 `rounded-full px-2.5 py-0.5 text-xs font-semibold ${s === 'SUBMITTED' ? 'bg-sage text-sage-ink' : s === 'DRAFT' ? 'bg-amber-soft text-amber-ink' : 'bg-cream text-muted'}`;
 
+type Carry = { q: number; title: string; status: string; closing: Closing };
+
 function QuarterForm({ parishId, year, quarter, onBack }: { parishId: string; year: number; quarter: number; onBack: () => void }) {
   const months = quarterMonths(year, quarter);
   const [data, setData] = useState<FinanceData>(emptyFinance());
@@ -24,16 +27,45 @@ function QuarterForm({ parishId, year, quarter, onBack }: { parishId: string; ye
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
+  const [carry, setCarry] = useState<Carry | null>(null);
   const readOnly = status === 'SUBMITTED';
-  const [carry, setCarry] = useState<{ q: number; title: string; status: string; closing: Closing } | null>(null);
 
   // The Parish Levy row is always worked out from the income typed in
   const calc = applyLevy(data);
 
   useEffect(() => {
     setLoading(true);
-    fetchFinanceQuarter(parishId, year, quarter).
-    then((r) => {setData({ ...emptyFinance(), ...(r.data ?? {}) });setStatus(r.status ?? 'NONE');}).
+    setCarry(null);
+    setError('');
+    const prev = previousQuarter(year, quarter);
+
+    Promise.all([
+      fetchFinanceQuarter(parishId, year, quarter),
+      fetchFinanceQuarter(parishId, prev.year, prev.quarter).catch(() => null)
+    ]).
+    then(([cur, pr]) => {
+      const loaded: FinanceData = { ...emptyFinance(), ...(cur.data ?? {}) };
+      const closing = pr ? closingBalance(pr.data) : null;
+
+      if (closing && closing.total !== 0) {
+        setCarry({
+          q: prev.quarter,
+          title: quarterTitle(prev.year, prev.quarter),
+          status: pr.status ?? 'NONE',
+          closing
+        });
+        // Fill the beginning balance only when it is still empty
+        if (closing.entered && cur.status !== 'SUBMITTED' && !loaded.balances.begin_bank && !loaded.balances.begin_cash) {
+          loaded.balances = {
+            ...loaded.balances,
+            begin_bank: closing.bank ? String(closing.bank) : '',
+            begin_cash: closing.cash ? String(closing.cash) : ''
+          };
+        }
+      }
+      setData(loaded);
+      setStatus(cur.status ?? 'NONE');
+    }).
     catch(() => setError('Could not load this quarter.')).
     finally(() => setLoading(false));
   }, [parishId, year, quarter]);
@@ -47,6 +79,18 @@ function QuarterForm({ parishId, year, quarter, onBack }: { parishId: string; ye
   });
   const setBal = (k: string, v: string) => setData((d) => ({ ...d, balances: { ...d.balances, [k]: v } }));
   const setMeta = (k: string, v: string) => setData((d) => ({ ...d, meta: { ...d.meta, [k]: v } }));
+
+  const useBroughtForward = () => {
+    if (!carry) return;
+    setData((d) => ({
+      ...d,
+      balances: {
+        ...d.balances,
+        begin_bank: carry.closing.bank ? String(carry.closing.bank) : '',
+        begin_cash: carry.closing.cash ? String(carry.closing.cash) : ''
+      }
+    }));
+  };
 
   const incomeTotal = sectionTotal(calc.income);
   const expenditureTotal = sectionTotal(calc.expenditure);
@@ -152,6 +196,22 @@ function QuarterForm({ parishId, year, quarter, onBack }: { parishId: string; ye
         <h2 className="text-xl font-semibold text-forest">Financial returns for {quarterTitle(year, quarter)}</h2>
         <p className="text-sm text-muted">Parish: {parishName(parishId)}</p>
       </div>
+
+      {carry &&
+      <div className="rounded-xl border border-gold/40 bg-gold-soft/60 px-4 py-3 text-sm text-ink">
+          <p className="font-semibold text-forest">Balance brought forward from Q{carry.q}</p>
+          <p className="mt-0.5">
+            In {carry.title} you ended with <strong>UGX {fmt(carry.closing.total)}</strong>
+            {carry.closing.entered ?
+          ` (bank ${fmt(carry.closing.bank)}, cash ${fmt(carry.closing.cash)}).` :
+          '. This is calculated, because no ending balance was entered. Enter the bank and cash split in the beginning balance below.'}
+            {carry.status === 'DRAFT' && ' That quarter is still a draft.'}
+          </p>
+          {carry.closing.entered && !readOnly &&
+        <button type="button" onClick={useBroughtForward} className="mt-2 text-xs font-medium text-forest underline">
+              Use these figures as the beginning balance
+            </button>}
+        </div>}
 
       {table('INCOME', 'income', INCOME_ITEMS)}
       {table('EXPENDITURE', 'expenditure', EXPENDITURE_ITEMS)}
